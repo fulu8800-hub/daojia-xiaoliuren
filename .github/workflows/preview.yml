@@ -1,0 +1,72 @@
+name: 生成小程序预览二维码
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装 miniprogram-ci
+        run: npm install miniprogram-ci@2.1.31 --ignore-scripts
+
+      - name: 解压源码包
+        run: |
+          ZIP=$(ls *.zip | head -1)
+          echo "解压 $ZIP"
+          unzip -o "$ZIP" -d extracted
+          # 找到含 project.config.json 的目录
+          SRC=$(find extracted -name project.config.json -exec dirname {} \; | head -1)
+          echo "源码目录: $SRC"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+
+      - name: 生成预览二维码
+        env:
+          WX_PRIVATE_KEY: ${{ secrets.WX_PRIVATE_KEY }}
+          WX_KEY_PATH: ${{ runner.temp }}/wx.key
+        run: |
+          printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
+          chmod 600 "$WX_KEY_PATH"
+          cat > /tmp/run-preview.cjs <<'EOS'
+const ci = require('miniprogram-ci');
+(async () => {
+  const project = new ci.Project({
+    appid: 'wx952b97e5f628e35f',
+    type: 'miniProgram',
+    projectPath: process.env.SRC_DIR,
+    privateKeyPath: process.env.WX_KEY_PATH,
+    ignores: ['node_modules/**/*'],
+  });
+  await ci.preview({
+    project,
+    desc: '云端预览',
+    setting: { es6: true, minified: true },
+    qrcodeFormat: 'image',
+    qrcodeOutputDest: process.env.RUNNER_TEMP + '/preview-qr.jpg',
+    onProgressUpdate: (info) => { if (info && info.message) console.log(info.message); },
+  });
+  console.log('PREVIEW_OK');
+})().catch((e) => { console.error('PREVIEW_FAIL', e.message); process.exit(2); });
+EOS
+          SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP" node /tmp/run-preview.cjs
+
+      - name: 上传二维码为构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-qr
+          path: ${{ runner.temp }}/preview-qr.jpg
+          retention-days: 7
+
+      - name: 删除密钥
+        if: always()
+        run: rm -f "${{ runner.temp }}/wx.key"
