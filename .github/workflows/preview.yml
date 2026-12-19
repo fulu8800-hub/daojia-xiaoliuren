@@ -25,7 +25,6 @@ jobs:
           ZIP=$(ls *.zip | head -1)
           echo "解压 $ZIP"
           unzip -o "$ZIP" -d extracted
-          # 找到含 project.config.json 的目录
           SRC=$(find extracted -name project.config.json -exec dirname {} \; | head -1)
           echo "源码目录: $SRC"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
@@ -37,28 +36,7 @@ jobs:
         run: |
           printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
           chmod 600 "$WX_KEY_PATH"
-          cat > /tmp/run-preview.cjs <<'EOS'
-const ci = require('miniprogram-ci');
-(async () => {
-  const project = new ci.Project({
-    appid: 'wx952b97e5f628e35f',
-    type: 'miniProgram',
-    projectPath: process.env.SRC_DIR,
-    privateKeyPath: process.env.WX_KEY_PATH,
-    ignores: ['node_modules/**/*'],
-  });
-  await ci.preview({
-    project,
-    desc: '云端预览',
-    setting: { es6: true, minified: true },
-    qrcodeFormat: 'image',
-    qrcodeOutputDest: process.env.RUNNER_TEMP + '/preview-qr.jpg',
-    onProgressUpdate: (info) => { if (info && info.message) console.log(info.message); },
-  });
-  console.log('PREVIEW_OK');
-})().catch((e) => { console.error('PREVIEW_FAIL', e.message); process.exit(2); });
-EOS
-          SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP" node /tmp/run-preview.cjs
+          node preview.cjs
 
       - name: 上传二维码为构建产物
         uses: actions/upload-artifact@v4
