@@ -17,10 +17,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 安装 miniprogram-ci（允许postinstall脚本）
+      - name: 安装 miniprogram-ci
         run: |
-          npm install miniprogram-ci@2.1.31 --no-audit --no-fund
-          node -e "require('miniprogram-ci'); console.log('miniprogram-ci 加载OK')"
+          set -x
+          npm install miniprogram-ci@2.1.31 --no-audit --no-fund 2>&1 | tail -20
+          echo "=== 验证安装 ==="
+          npm ls miniprogram-ci 2>&1 || true
+          node -e "try{require('miniprogram-ci');console.log('REQUIRE_OK')}catch(e){console.log('REQUIRE_FAIL:',e.message);process.exit(3)}" || exit 3
 
       - name: 解压源码包
         run: |
@@ -31,25 +34,43 @@ jobs:
           echo "源码目录: $SRC"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
 
-      - name: 复制预览脚本
-        run: |
-          cp extracted/preview.cjs ./preview.cjs
-          echo "预览脚本已复制到工作目录"
-
-      - name: 生成预览二维码
+      - name: 生成预览二维码（CLI 优先，脚本兜底）
         env:
           WX_PRIVATE_KEY: ${{ secrets.WX_PRIVATE_KEY }}
           WX_KEY_PATH: ${{ runner.temp }}/wx.key
         run: |
           printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
           chmod 600 "$WX_KEY_PATH"
-          SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP" node preview.cjs
+          {
+            echo "=== 尝试1: 官方CLI ==="
+            npx -y miniprogram-ci@2.1.31 preview \
+              --pp "$SRC" \
+              --pkp "$WX_KEY_PATH" \
+              --appid wx952b97e5f628e35f \
+              --desc "云端预览" \
+              --enable-es6 true \
+              --qrcode-format image \
+              --qrcode-output-dest "$RUNNER_TEMP/preview-qr.jpg" 2>&1
+            echo "CLI退出码: $?"
+          } || true
+          if [ ! -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
+            echo "=== 尝试2: node 脚本 ==="
+            cp extracted/preview.cjs ./preview.cjs
+            SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP" node preview.cjs 2>&1
+          fi
+          if [ ! -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
+            echo "=== 两种方式都失败 ==="
+            exit 2
+          fi
+          echo "=== 二维码已生成 ==="
 
-      - name: 上传二维码为构建产物
+      - name: 打包日志为产物（排错用）
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: preview-qr
+          name: debug-logs
           path: ${{ runner.temp }}/preview-qr.jpg
+          if-no-files-found: warn
           retention-days: 7
 
       - name: 删除密钥
