@@ -321,3 +321,17 @@
   font-size: 36rpx; font-weight: 700; line-height: 2;
   margin-top: 24rpx; padding: 16rpx 20rpx;
 }
+
+/* 修改点5：六壬风水盘恢复纯圆形——去掉圆角矩形卡片外框，
+   遮罩透明，圆盘满幅居中径向排布（绘制层本就是 arc 圆形盘面）。 */
+.bafang-wrap {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: 100vw !important;
+  padding: 0 !important;
+  align-items: center;
+}
+.bafang-head { width: auto; margin-bottom: 10rpx; }
+.bafang-canvas { margin: 0 auto; }
