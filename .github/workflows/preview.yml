@@ -13,15 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 记录环境
-        run: |
-          echo "=== 环境 ==="
-          uname -m
-          cat /etc/os-release | head -2
-          node -v
-          npm -v
-          echo "=== 开始安装 miniprogram-ci ==="
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -30,12 +21,10 @@ jobs:
         continue-on-error: true
         run: |
           npm install miniprogram-ci@2.1.31 --no-audit --no-fund 2>&1 | tail -5
-          echo "=== 验证加载 ==="
           if node -e "require('miniprogram-ci')" 2>/dev/null; then
             echo REQUIRE_OK
           else
             echo REQUIRE_FAIL
-            npm ls miniprogram-ci 2>&1 | head -3
           fi
 
       - name: 解压源码包
@@ -46,8 +35,8 @@ jobs:
           unzip -o "$ZIP" -d extracted
           SRC=$(find extracted -name project.config.json -exec dirname {} \; | head -1)
           echo "源码目录: $SRC"
-          ls extracted/ | head -10
           echo "SRC=$SRC" >> "$GITHUB_ENV"
+          ls extracted/ | head -10
 
       - name: 生成预览二维码
         continue-on-error: true
@@ -57,11 +46,10 @@ jobs:
         run: |
           printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
           chmod 600 "$WX_KEY_PATH"
-          cp extracted/preview.cjs ./preview.cjs
           export SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP"
           echo "=== 尝试1: 官方CLI ==="
           npx -y miniprogram-ci@2.1.31 preview \
-            --pp "/workspace/$SRC" \
+            --pp "$GITHUB_WORKSPACE/$SRC" \
             --pkp "$WX_KEY_PATH" \
             --appid wx952b97e5f628e35f \
             --desc "云端预览" \
@@ -72,8 +60,8 @@ jobs:
             echo "=== 二维码已生成 ==="
             exit 0
           fi
-          echo "=== 尝试2: node脚本 ==="
-          node preview.cjs 2>&1 | tail -15
+          echo "=== 尝试2: node脚本（直接路径）==="
+          node extracted/preview.cjs 2>&1 | tail -15
           if [ -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
             echo "=== 二维码已生成 ==="
           else
