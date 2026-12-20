@@ -8,52 +8,121 @@ permissions:
 
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: 安装 miniprogram-ci
-        continue-on-error: true
         run: |
-          npm install miniprogram-ci@2.1.31 --no-audit --no-fund 2>&1 | tail -5
-          if node -e "require('miniprogram-ci')" 2>/dev/null; then echo REQUIRE_OK; else echo REQUIRE_FAIL; fi
+          npm install miniprogram-ci@2.1.31 --no-audit --no-fund
+          node -e "require('miniprogram-ci'); console.log('REQUIRE_OK')"
 
       - name: 解压源码
-        continue-on-error: true
         run: |
-          ZIP=$(ls *.zip | head -1)
-          unzip -o "$ZIP" -d extracted
-          SRC=$(find extracted -name project.config.json -exec dirname {} \; | head -1)
+          mkdir -p extracted
+          ZIP=""
+          for z in *.zip; do
+            [ -f "$z" ] || continue
+            if unzip -l "$z" 2>/dev/null | grep -q "project.config.json"; then
+              ZIP="$z"
+              break
+            fi
+          done
+
+          if [ -n "$ZIP" ]; then
+            echo "找到源码压缩包: $ZIP"
+            unzip -o "$ZIP" -d extracted
+          else
+            echo "当前目录没有含 project.config.json 的 zip，检查仓库已有文件"
+          fi
+
+          SRC=$(find extracted . -maxdepth 5 -name project.config.json -exec dirname {} \; 2>/dev/null | head -1)
+          if [ -z "$SRC" ]; then
+            echo "未找到 project.config.json"
+            exit 1
+          fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           echo "源码目录: $SRC"
 
       - name: 生成预览二维码
-        continue-on-error: true
         env:
           WX_PRIVATE_KEY: ${{ secrets.WX_PRIVATE_KEY }}
           WX_KEY_PATH: ${{ runner.temp }}/wx.key
         run: |
-          printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
-          chmod 600 "$WX_KEY_PATH"
-          export SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP"
-          echo "=== 开始出码 ==="
-          node "$GITHUB_WORKSPACE/extracted/preview.cjs" 2>&1 | tail -15
-          if [ -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
-            echo "=== 二维码已生成 ==="
-          else
-            echo "=== 出码失败 ==="
+          if [ -z "$WX_PRIVATE_KEY" ]; then
+            echo "缺少 GitHub Secret: WX_PRIVATE_KEY"
+            exit 1
           fi
 
-      - name: 上传产物
+          printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
+          chmod 600 "$WX_KEY_PATH"
+
+          cat << 'EOF' > "$GITHUB_WORKSPACE/preview.cjs"
+          const ci = require('miniprogram-ci');
+          const fs = require('fs');
+          const path = require('path');
+
+          async function main() {
+            const projectPath = process.env.SRC_DIR;
+            const privateKeyPath = process.env.WX_KEY_PATH;
+            const outPath = path.join(process.env.RUNNER_TEMP, 'preview-qr.jpg');
+
+            if (!projectPath || !fs.existsSync(path.join(projectPath, 'project.config.json'))) {
+              throw new Error('未找到 project.config.json: ' + projectPath);
+            }
+
+            const cfg = JSON.parse(fs.readFileSync(path.join(projectPath, 'project.config.json'), 'utf8'));
+            const appid = cfg.appid;
+            if (!appid) throw new Error('project.config.json 缺少 appid');
+
+            console.log('appid:', appid);
+            console.log('projectPath:', projectPath);
+
+            const project = new ci.Project({
+              appid,
+              type: 'miniProgram',
+              projectPath,
+              privateKeyPath,
+              ignores: ['node_modules/**/*'],
+            });
+
+            await ci.preview({
+              project,
+              desc: 'GitHub Actions preview',
+              setting: { es6: true, es7: true, minify: false },
+              qrcodeFormat: 'image',
+              qrcodeOutputDest: outPath,
+              onProgressUpdate: console.log,
+            });
+
+            if (!fs.existsSync(outPath)) {
+              throw new Error('二维码文件未生成: ' + outPath);
+            }
+            console.log('二维码已生成:', outPath);
+          }
+
+          main().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+          export SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP"
+          node "$GITHUB_WORKSPACE/preview.cjs"
+
+      - name: 上传二维码产物
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: preview-qr-or-logs
+          name: preview-qr
           path: ${{ runner.temp }}/preview-qr.jpg
           if-no-files-found: warn
           retention-days: 7
