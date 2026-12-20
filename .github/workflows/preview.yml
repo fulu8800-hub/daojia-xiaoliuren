@@ -1,0 +1,65 @@
+name: 生成小程序预览二维码
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装 miniprogram-ci
+        continue-on-error: true
+        run: |
+          npm install miniprogram-ci@2.1.31 --no-audit --no-fund 2>&1 | tail -5
+          if node -e "require('miniprogram-ci')" 2>/dev/null; then echo REQUIRE_OK; else echo REQUIRE_FAIL; fi
+
+      - name: 解压源码
+        continue-on-error: true
+        run: |
+          ZIP=$(ls *.zip | head -1)
+          unzip -o "$ZIP" -d extracted
+          SRC=$(find extracted -name project.config.json -exec dirname {} \; | head -1)
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          echo "源码目录: $SRC"
+
+      - name: 生成预览二维码
+        continue-on-error: true
+        env:
+          WX_PRIVATE_KEY: ${{ secrets.WX_PRIVATE_KEY }}
+          WX_KEY_PATH: ${{ runner.temp }}/wx.key
+        run: |
+          printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
+          chmod 600 "$WX_KEY_PATH"
+          export SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP"
+          echo "=== 开始出码 ==="
+          node "$GITHUB_WORKSPACE/extracted/preview.cjs" 2>&1 | tail -15
+          if [ -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
+            echo "=== 二维码已生成 ==="
+          else
+            echo "=== 出码失败 ==="
+            exit 1
+          fi
+
+      - name: 二维码提交回仓库根目录
+        if: success()
+        run: |
+          cp "$RUNNER_TEMP/preview-qr.jpg" ./preview-qr.jpg
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add preview-qr.jpg
+          git commit -m "preview qr $(date -u +%Y%m%d-%H%M%S)" || echo "无变化，跳过提交"
+          git push
+
+      - name: 删除密钥
+        if: always()
+        run: rm -f "${{ runner.temp }}/wx.key"
