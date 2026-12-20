@@ -21,22 +21,16 @@ jobs:
         continue-on-error: true
         run: |
           npm install miniprogram-ci@2.1.31 --no-audit --no-fund 2>&1 | tail -5
-          if node -e "require('miniprogram-ci')" 2>/dev/null; then
-            echo REQUIRE_OK
-          else
-            echo REQUIRE_FAIL
-          fi
+          if node -e "require('miniprogram-ci')" 2>/dev/null; then echo REQUIRE_OK; else echo REQUIRE_FAIL; fi
 
-      - name: 解压源码包
+      - name: 解压源码
         continue-on-error: true
         run: |
           ZIP=$(ls *.zip | head -1)
-          echo "解压 $ZIP"
           unzip -o "$ZIP" -d extracted
           SRC=$(find extracted -name project.config.json -exec dirname {} \; | head -1)
-          echo "源码目录: $SRC"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          ls extracted/ | head -10
+          echo "源码目录: $SRC"
 
       - name: 生成预览二维码
         continue-on-error: true
@@ -47,25 +41,12 @@ jobs:
           printf '%s' "$WX_PRIVATE_KEY" > "$WX_KEY_PATH"
           chmod 600 "$WX_KEY_PATH"
           export SRC_DIR="$SRC" WX_KEY_PATH="$WX_KEY_PATH" RUNNER_TEMP="$RUNNER_TEMP"
-          echo "=== 尝试1: 官方CLI ==="
-          npx -y miniprogram-ci@2.1.31 preview \
-            --pp "$GITHUB_WORKSPACE/$SRC" \
-            --pkp "$WX_KEY_PATH" \
-            --appid wx952b97e5f628e35f \
-            --desc "云端预览" \
-            --enable-es6 true \
-            --qrcode-format image \
-            --qrcode-output-dest "$RUNNER_TEMP/preview-qr.jpg" 2>&1 | tail -15
-          if [ -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
-            echo "=== 二维码已生成 ==="
-            exit 0
-          fi
-          echo "=== 尝试2: node脚本（直接路径）==="
-          node extracted/preview.cjs 2>&1 | tail -15
+          echo "=== 开始出码 ==="
+          node "$GITHUB_WORKSPACE/extracted/preview.cjs" 2>&1 | tail -15
           if [ -f "$RUNNER_TEMP/preview-qr.jpg" ]; then
             echo "=== 二维码已生成 ==="
           else
-            echo "=== 两种方式都失败 ==="
+            echo "=== 出码失败 ==="
           fi
 
       - name: 上传产物
