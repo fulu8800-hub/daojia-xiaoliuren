@@ -1,0 +1,26 @@
+<view class="page theme-{{theme}}">
+  <view class="h">六神总论</view>
+  <view class="text">六神依次为大安、留连、速喜、赤口、小吉、空亡，顺序永远固定。三吉三凶：大安大吉、速喜中吉、小吉为小吉；留连小凶、赤口中凶、空亡大凶。</view>
+  <view wx:for="{{palaces}}" wx:key="name" class="palace">
+    <view class="palace-head"><text class="wx-{{item.wxClass}}">{{item.name}}</text><text class="meta">　　{{item.jixiong}} · 五行{{item.wuxing}} · {{item.liushen}} · {{item.fangwei}} · {{item.season}}</text></view>
+    <view class="desc">{{item.desc}}</view>
+  </view>
+
+  <view class="h">掌诀定位</view>
+  <view class="text">左手掐算：大安在食指根部，留连在食指指尖，速喜在中指指尖，赤口在无名指指尖，小吉在无名指根部，空亡在中指根部。顺时针依次掐算。</view>
+
+  <view class="h">推算方法</view>
+  <view class="text">以大安起正月，月上起日，日上起时。第一步从大安起数农历月，落点为天宫；第二步从天宫起数农历日，落点为地宫；第三步从地宫起数时辰，落点为人宫。报数起卦同理，三个数依次走宫。</view>
+  <view class="text">时辰：子23-1、丑1-3、寅3-5、卯5-7、辰7-9、巳9-11、午11-13、未13-15、申15-17、酉17-19、戌19-21、亥21-23。</view>
+
+  <view class="h">五行生克与六亲</view>
+  <view class="text">相生：木生火、火生土、土生金、金生水、水生木。相克：金克木、木克土、土克水、水克火、火克金。</view>
+  <view class="text">六亲以五行论：生我者父母，我生者子孙，克我者官鬼，我克者妻财，同我者兄弟。留连与空亡同为土而异宫，异我者为小人，不以兄弟论。</view>
+
+  <view class="h">体用关系</view>
+  <view class="text">落宫为体，时辰为用；天、地、人三盘分表起因、经过、结果。用生体大吉，体克用小吉，体用比和中吉，体生用小凶，用克体大凶。体用比须分阴阳：阴阳为比助，阳阳、阴阴为比劫。</view>
+
+  <view class="h">六神藏干</view>
+  <view class="text">大安甲木藏丁火，留连己土并丁火，速喜丙火藏辛金，赤口庚金生癸水，小吉壬水漂甲木，空亡戊土藏乙木。每宫以本位天干为主、下一宫天干为次。</view>
+  <view class="text">资料源自邵一尘《道家小六壬神通》基础篇整理，仅供传统文化学习参考。</view>
+</view>

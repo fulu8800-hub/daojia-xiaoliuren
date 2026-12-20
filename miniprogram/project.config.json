@@ -1,0 +1,54 @@
+{
+  "appid": "wx952b97e5f628e35f",
+  "compileType": "miniprogram",
+  "condition": {},
+  "description": "道家小六壬排盘学习工具，纯前端本地运行，无需登录。",
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  },
+  "libVersion": "3.4.0",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "projectname": "daojia-xiaoliuren",
+  "setting": {
+    "autoAudits": false,
+    "babelSetting": {
+      "disablePlugins": [],
+      "ignore": [],
+      "outputPath": ""
+    },
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "compileHotReLoad": false,
+    "coverView": true,
+    "disableUseStrict": false,
+    "enableEngineNative": false,
+    "enhance": true,
+    "es6": true,
+    "ignoreUploadUnusedFiles": true,
+    "lazyloadPlaceholderEnable": false,
+    "minified": true,
+    "minifyWXML": true,
+    "minifyWXSS": true,
+    "newFeature": true,
+    "nodeModules": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "postcss": true,
+    "scopeDataCheck": false,
+    "showES6CompileOption": false,
+    "showShadowRootInWxmlPanel": true,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "urlCheck": true,
+    "useApiHook": true,
+    "useApiHostProcess": true,
+    "useCompilerPlugins": false,
+    "useIsolateContext": true,
+    "useMultiFrameRuntime": true,
+    "userConfirmedBundleSwitch": false
+  }
+}

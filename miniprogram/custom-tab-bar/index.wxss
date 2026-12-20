@@ -1,0 +1,45 @@
+/* 自定义底部菜单：字放大、点击区够大、日夜两套配色与全小程序一致 */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  font-family: "Songti SC", "STSong", serif;
+}
+.theme-dark {
+  background: #101A2B;
+  border-top: 1rpx solid rgba(214, 180, 106, .35);
+}
+.theme-light {
+  background: #F7F0DD;
+  border-top: 1rpx solid rgba(138, 99, 28, .3);
+}
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 108rpx;
+}
+.tab-text {
+  font-size: 34rpx;
+  letter-spacing: 4rpx;
+  line-height: 1.2;
+}
+.theme-dark .tab-text { color: #B8C6D8; }
+.theme-light .tab-text { color: #5C4A32; }
+.tab-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  margin-top: 8rpx;
+  background: transparent;
+}
+.theme-dark .tab-item.on .tab-text { color: #E6C77A; font-weight: 700; }
+.theme-light .tab-item.on .tab-text { color: #8a6420; font-weight: 700; }
+.theme-dark .tab-item.on .tab-dot { background: #E6C77A; }
+.theme-light .tab-item.on .tab-dot { background: #8a6420; }

@@ -1,0 +1,20 @@
+/* 记录页：引用主题变量 */
+.page { padding: 28rpx; min-height: 100vh; box-sizing: border-box; color: var(--text); background: var(--page-bg); }
+.record { background: var(--card); border: 1rpx solid var(--line); border-radius: 16rpx;
+  padding: 28rpx 30rpx; margin-bottom: 22rpx; box-shadow: var(--card-shadow); }
+.record-head { font-size: 32rpx; font-weight: 700; color: var(--text); }
+.record-sub { color: var(--sub); font-size: 27rpx; margin-top: 10rpx; }
+.record-palaces { font-size: 34rpx; font-weight: 700; margin-top: 16rpx; color: var(--accent); }
+.empty { text-align: center; color: var(--sub); font-size: 30rpx; padding: 120rpx 0; }
+.clear-btn { width: 100%; margin-top: 30rpx; background: var(--card); color: var(--accent);
+  border: 1rpx solid var(--accent-strong); border-radius: 14rpx; }
+
+.mask { position: fixed; inset: 0; background: var(--mask); z-index: 999; display: flex; align-items: center; justify-content: center; }
+.sheet { background: var(--sheet); border-radius: 24rpx; padding: 32rpx; width: 84vw; box-sizing: border-box; color: var(--text); }
+.sheet-head { position: relative; text-align: center; }
+.sheet-title { font-size: 38rpx; font-weight: 700; color: var(--accent); letter-spacing: 4rpx; }
+.sheet-close { position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 48rpx; color: var(--sub); }
+.d-row { font-size: 32rpx; line-height: 1.8; margin-top: 14rpx; }
+.del-btn { margin-top: 28rpx; text-align: center; padding: 18rpx; border-radius: 30rpx; border: 1rpx solid var(--danger-line); background: var(--danger-bg); color: var(--danger); font-weight: 700; font-size: 30rpx; }
+
+.page { padding-bottom: 160rpx; }

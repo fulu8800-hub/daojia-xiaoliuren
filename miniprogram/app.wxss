@@ -1,0 +1,55 @@
+page { font-family: "Songti SC", "STSong", serif; }
+
+/* ===== 阴阳主题变量（全小程序统一引用，禁止各页写死颜色） ===== */
+/* 阴 · 夜晚月亮主题 */
+.theme-dark {
+  --page-bg: linear-gradient(180deg, #131F30, #192A40);
+  --card: rgba(27,45,70,.92);
+  --card-shadow: 0 16rpx 44rpx rgba(0,0,0,.45);
+  --text: #F2E8D5;
+  --sub: #B8C6D8;
+  --accent: #E6C77A;
+  --accent-strong: #d6b46a;
+  --line: rgba(214,180,106,.45);
+  --line-soft: rgba(214,180,106,.3);
+  --field: rgba(7,11,20,.55);
+  --sheet: #22365a;
+  --cell: rgba(7,11,20,.55);
+  --mask: rgba(5,9,18,.94);
+  --ph: #93a5bb;
+  --danger: #ffb0a6;
+  --danger-line: rgba(255,110,99,.75);
+  --danger-bg: rgba(120,30,20,.25);
+  --btn-bg: linear-gradient(180deg, #24365a, #10182b);
+  --btn-text: #e6c77a;
+  --seg-active-bg: rgba(214,180,106,.18);
+  --palace-main-bg: rgba(214,180,106,.13);
+  --detail-desc: #ede4d2;
+  --glow: 0 0 16rpx currentColor;
+}
+/* 阳 · 白天太阳主题 */
+.theme-light {
+  --page-bg: linear-gradient(180deg, #F1E8D8, #EFE5D2);
+  --card: rgba(255,252,244,.96);
+  --card-shadow: 0 14rpx 36rpx rgba(160,120,40,.2);
+  --text: #2A2218;
+  --sub: #5C4A32;
+  --accent: #6d4c12;
+  --accent-strong: #8a6420;
+  --line: rgba(185,154,91,.6);
+  --line-soft: rgba(185,154,91,.42);
+  --field: #fffdf6;
+  --sheet: #fffaf0;
+  --cell: #fffdf6;
+  --mask: rgba(74,58,32,.88);
+  --ph: #7d6a4a;
+  --danger: #b5483a;
+  --danger-line: rgba(181,72,58,.8);
+  --danger-bg: rgba(181,72,58,.08);
+  --btn-bg: linear-gradient(180deg, #fff6dd, #f3e2b3);
+  --btn-text: #7a5a10;
+  --seg-active-bg: rgba(230,199,122,.42);
+  --palace-main-bg: rgba(230,199,122,.32);
+  --detail-desc: #3d2f22;
+  --glow: none;
+}

@@ -1,0 +1,29 @@
+/* 学习资料：跟随昼夜主题整套换肤，无框卷轴 */
+.page { padding: 28rpx; min-height: 100vh; box-sizing: border-box;
+  color: var(--text); background: var(--page-bg); }
+.h { font-size: 44rpx; font-weight: 700; color: var(--accent); letter-spacing: 5rpx;
+  margin: 44rpx 0 22rpx; border-left: 6rpx solid var(--accent-strong); padding-left: 20rpx; }
+.h:first-child { margin-top: 8rpx; }
+.text { font-size: 34rpx; font-weight: 600; line-height: 1.95; color: var(--text); margin-bottom: 18rpx; }
+.palace { padding: 26rpx 2rpx 28rpx; border-bottom: 1rpx solid var(--line-soft); }
+.palace-head { font-size: 42rpx; font-weight: 700; color: var(--accent); letter-spacing: 3rpx; }
+.meta { color: var(--sub); font-size: 32rpx; font-weight: 600; font-weight: 400; }
+.desc { font-size: 34rpx; font-weight: 600; line-height: 1.95; color: var(--text); margin-top: 12rpx; }
+
+.theme-light .text, .theme-light .desc { color: #241B10; }
+.theme-light .h, .theme-light .palace-head { color: #6D4C12; }
+.theme-light .meta { color: #4A3A26; }
+
+.theme-light .text, .theme-light .desc { font-weight: 600; }
+
+.text, .desc { font-weight: 700; }
+.meta { font-weight: 700; }
+
+.page { padding-bottom: 160rpx; }
+
+.theme-light .wx-mu { color: #178a52; } .theme-light .wx-huo { color: #d93a2b; }
+.theme-light .wx-tu { color: #8B5A2B; } .theme-light .wx-jin { color: #9A7420; }
+.theme-light .wx-shui { color: #1A1A1A; }
+.theme-dark .wx-mu { color: #3ECF8E; } .theme-dark .wx-huo { color: #FF7A66; }
+.theme-dark .wx-tu { color: #E0A458; } .theme-dark .wx-jin { color: #F5E9C9; }
+.theme-dark .wx-shui { color: #66CCFF; }

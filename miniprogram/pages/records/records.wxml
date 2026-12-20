@@ -1,0 +1,18 @@
+<view class="page theme-{{theme}}">
+  <view wx:if="{{!records.length}}" class="empty">暂无记录，去起一卦吧</view>
+  <view wx:for="{{records}}" wx:key="index" class="record" data-i="{{index}}" bindtap="onRecordTap">
+    <view class="record-head">{{item.matter || '未填写事项'}}</view>
+    <view class="record-sub">{{item.time}} · {{item.lunarText}}</view>
+    <view class="record-palaces">天宫 {{item.tian.name}} · 地宫 {{item.di.name}} · 人宫 {{item.ren.name}}</view>
+  </view>
+  <button wx:if="{{records.length}}" class="clear-btn" bindtap="onClear">清空记录</button>
+  <view wx:if="{{detail}}" class="mask" bindtap="onCloseDetail">
+    <view class="sheet" catchtap="">
+      <view class="sheet-head"><text class="sheet-title">排盘详情</text></view>
+      <view class="d-row">{{detail.matter || '未填写事项'}}</view>
+      <view class="d-row">{{detail.time}} · {{detail.lunarText}}</view>
+      <view class="d-row">天宫 {{detail.tian.name}} · 地宫 {{detail.di.name}} · 人宫 {{detail.ren.name}}</view>
+      <view class="del-btn" data-i="{{records.indexOf(detail)}}" bindtap="onDeleteOne">删除这条记录</view>
+    </view>
+  </view>
+</view>

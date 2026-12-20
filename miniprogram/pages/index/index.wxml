@@ -1,0 +1,176 @@
+<view class="page theme-{{theme}}">
+  <view class="top-row">
+    <view class="theme-btn sun" data-mode="light" bindtap="onThemeTap">🌞</view>
+    <view class="top-spacer"></view>
+    <view class="theme-btn moon" data-mode="dark" bindtap="onThemeTap">🌙</view>
+  </view>
+  <view class="star-wrap"><canvas type="2d" id="starCanvas" class="star-canvas"></canvas></view>
+
+  <view class="form">
+    <view class="matter-row">
+      <view class="matter-label">起卦事项</view>
+      <input class="matter-input" placeholder="点击写于此处" placeholder-class="ph" value="{{matter}}" bindinput="onMatterInput" />
+    </view>
+
+    <view class="seg-row">
+      <view class="seg">
+        <view class="seg-item {{type === 'time' ? 'active' : ''}}" data-v="time" bindtap="onTypeTap">时间</view>
+        <view class="seg-item {{type === 'number' ? 'active' : ''}}" data-v="number" bindtap="onTypeTap">报数</view>
+      </view>
+      <view wx:if="{{type !== 'number'}}" class="now-btn {{nowFlash ? 'flash' : ''}}" bindtap="onNowTap">此时此刻</view>
+      <view wx:if="{{type === 'number'}}" class="random-btn" bindtap="onRandomNum">随机拨转</view>
+    </view>
+
+    <block wx:if="{{type !== 'number'}}">
+      <view class="wheel-labels time-labels"><text>年</text><text>月</text><text>日</text><text>时</text><text>分</text></view>
+      <view class="time-wheel-row">
+        <picker-view class="time-wheel" indicator-class="wheel-indicator" mask-class="wheel-mask"
+          value="{{timeIdx}}" bindchange="onTimeWheel">
+          <picker-view-column>
+            <view wx:for="{{yearOptions}}" wx:key="index" class="wheel-item time-item {{index === timeIdx[0] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+          <picker-view-column>
+            <view wx:for="{{monthOptions}}" wx:key="index" class="wheel-item time-item {{index === timeIdx[1] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+          <picker-view-column>
+            <view wx:for="{{dayOptions}}" wx:key="index" class="wheel-item time-item {{index === timeIdx[2] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+          <picker-view-column>
+            <view wx:for="{{hourOptions}}" wx:key="index" class="wheel-item time-item {{index === timeIdx[3] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+          <picker-view-column>
+            <view wx:for="{{minuteOptions}}" wx:key="index" class="wheel-item time-item {{index === timeIdx[4] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+        </picker-view>
+      </view>
+      <view class="lunar">{{lunarText}}</view>
+      <view class="ganzhi">{{ganzhiText}}</view>
+    </block>
+
+    <block wx:if="{{type === 'number'}}">
+        <picker-view class="num-wheel" indicator-class="wheel-indicator" mask-class="wheel-mask"
+          value="{{numIdx}}" bindchange="onNumWheel">
+          <picker-view-column>
+            <view wx:for="{{numOptions}}" wx:key="index" class="wheel-item {{index === numIdx[0] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+          <picker-view-column>
+            <view wx:for="{{numOptions}}" wx:key="index" class="wheel-item {{index === numIdx[1] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+          <picker-view-column>
+            <view wx:for="{{numOptions}}" wx:key="index" class="wheel-item {{index === numIdx[2] ? 'sel' : ''}}">{{item}}</view>
+          </picker-view-column>
+        </picker-view>
+      <view class="num-summary">报数：{{num1}} · {{num2}} · {{num3}} → 三数依次走宫</view>
+    </block>
+
+    <view class="divine-btn" bindtap="onDivine"><text>起</text><text>卦</text></view>
+  </view>
+
+  <view wx:if="{{result}}" class="result">
+    <view class="result-head">{{result.matter || '未填写事项'}}</view>
+    <view class="result-sub">{{result.lunarText}} · {{result.ganzhiText}}</view>
+    <view class="palaces">
+      <view class="palace-col">
+        <view class="palace-role">天宫</view>
+        <view class="palace" data-i="0" bindtap="onPalaceTap">
+          <view class="corner-row"><text class="corner" style="color:{{result.tian.color}}">{{result.tian.corner.g1[0]}}</text><text class="corner" style="color:{{result.tian.color}}">{{result.tian.corner.g1[1]}}</text></view>
+          <view class="palace-bagua" style="color:{{result.tian.color}}">{{result.tian.corner.bagua}}</view>
+          <view class="palace-name" style="color:{{result.tian.color}}">{{result.tian.name}}</view>
+          <view class="palace-liushen" style="color:{{result.tian.color}}">{{result.tian.liushen}}</view>
+          <view class="corner-row"><text class="corner" style="color:{{result.tian.color}}">{{result.tian.corner.g2[0]}}</text><text class="corner" style="color:{{result.tian.color}}">{{result.tian.corner.g2[1]}}</text></view>
+        </view>
+      </view>
+      <view class="palace-col">
+        <view class="palace-role">地宫</view>
+        <view class="palace" data-i="1" bindtap="onPalaceTap">
+          <view class="corner-row"><text class="corner" style="color:{{result.di.color}}">{{result.di.corner.g1[0]}}</text><text class="corner" style="color:{{result.di.color}}">{{result.di.corner.g1[1]}}</text></view>
+          <view class="palace-bagua" style="color:{{result.di.color}}">{{result.di.corner.bagua}}</view>
+          <view class="palace-name" style="color:{{result.di.color}}">{{result.di.name}}</view>
+          <view class="palace-liushen" style="color:{{result.di.color}}">{{result.di.liushen}}</view>
+          <view class="corner-row"><text class="corner" style="color:{{result.di.color}}">{{result.di.corner.g2[0]}}</text><text class="corner" style="color:{{result.di.color}}">{{result.di.corner.g2[1]}}</text></view>
+        </view>
+      </view>
+      <view class="palace-col">
+        <view class="palace-role">人宫</view>
+        <view class="palace" data-i="2" bindtap="onPalaceTap">
+          <view class="corner-row"><text class="corner" style="color:{{result.ren.color}}">{{result.ren.corner.g1[0]}}</text><text class="corner" style="color:{{result.ren.color}}">{{result.ren.corner.g1[1]}}</text></view>
+          <view class="palace-bagua" style="color:{{result.ren.color}}">{{result.ren.corner.bagua}}</view>
+          <view class="palace-name" style="color:{{result.ren.color}}">{{result.ren.name}}</view>
+          <view class="palace-liushen" style="color:{{result.ren.color}}">{{result.ren.liushen}}</view>
+          <view class="corner-row"><text class="corner" style="color:{{result.ren.color}}">{{result.ren.corner.g2[0]}}</text><text class="corner" style="color:{{result.ren.color}}">{{result.ren.corner.g2[1]}}</text></view>
+        </view>
+      </view>
+    </view>
+    <view class="relations">
+      <text wx:for="{{result.relations}}" wx:key="index" class="rel-tag">{{item}}</text>
+    </view>
+    <view class="tools">
+      <view class="tool" data-v="taiji" bindtap="onToolTap">转太极点</view>
+      <view class="tool" data-v="juxiang" bindtap="onToolTap">宫位具象</view>
+      <view class="tool" data-v="bafang" bindtap="onToolTap">六壬风水</view>
+    </view>
+    <view class="detail">
+      <view class="detail-head">当前宫位 <text class="detail-name" style="color:{{result.detailPalace.color}}">{{result.detailName}}</text></view>
+      <view class="detail-tags">{{result.detailPalace.jixiong}} · 五行<text style="color:{{result.detailPalace.color}}">{{result.detailPalace.wuxing}}</text> · <text style="color:{{result.detailPalace.color}}">{{result.detailPalace.liushen}}</text> · {{result.detailPalace.fangwei}} · {{result.detailPalace.season}}</view>
+      <view class="detail-grid">
+      <view class="detail-row"><text class="dk">排名数</text><text>{{result.detail.paiming}}</text></view>
+      <view class="detail-row"><text class="dk">位置数</text><text>{{result.detail.weizhi}}</text></view>
+      <view class="detail-row"><text class="dk">天干顺序</text><text>{{result.detail.tianganShunxu}}</text></view>
+      <view class="detail-row"><text class="dk">地支顺序</text><text>{{result.detail.dizhiShunxu}}</text></view>
+      <view class="detail-row"><text class="dk">天干五行</text><text style="color:{{result.detailPalace.color}}">{{result.detail.tianganWuxing}}</text></view>
+      <view class="detail-row"><text class="dk">地支五行</text><text style="color:{{result.detailPalace.color}}">{{result.detail.dizhiWuxing}}</text></view>
+      <view class="detail-row wide"><text class="dk">方位·季节</text><text class="dv">{{result.detailPalace.fangwei}} · {{result.detailPalace.season}}</text></view>
+      <view class="detail-row"><text class="dk">五行·六神</text><text><text style="color:{{result.detailPalace.color}}">{{result.detailPalace.wuxing}}</text> · <text style="color:{{result.detailPalace.color}}">{{result.detailPalace.liushen}}</text></text></view>
+      <view class="detail-row wide"><text class="dk">天干方位/月</text><text class="dv">{{result.detail.tianganFangwei}}</text></view>
+      <view class="detail-row wide"><text class="dk">地支方位/月</text><text class="dv">{{result.detail.dizhiFangwei}}</text></view>
+      </view>
+      <view class="detail-row wide strong"><text class="dk">内外十二宫</text><text class="dv">{{result.detail.shiErGong}}</text></view>
+      <view class="detail-row wide strong"><text class="dk">疾病</text><text class="dv">{{result.detail.jibing}}</text></view>
+      <view class="detail-row wide strong"><text class="dk">天气</text><text class="dv">{{result.detail.tianqi}}</text></view>
+      <view class="detail-row wide strong"><text class="dk">六道</text><text class="dv">{{result.detail.liuDao}}</text></view>
+      <view class="detail-desc">{{result.detailPalace.desc}}</view>
+    </view>
+    <button class="save-btn" bindtap="onSave">保存记录</button>
+  </view>
+
+  <!-- 转太极点 / 宫位具象：深墨玉卡片 -->
+  <view wx:if="{{tool === 'taiji' || tool === 'juxiang'}}" class="mask" bindtap="onToolClose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view class="sheet-title">{{tool === 'taiji' ? '转太极点' : '宫位具象'}}</view>
+        
+      </view>
+      <block wx:if="{{tool === 'taiji'}}">
+        <view wx:for="{{result.taiji}}" wx:key="name" class="sheet-row taiji-row">
+          <view class="sheet-label">{{item.name}}</view>
+          <view class="sheet-cells"><text wx:for="{{item.cells}}" wx:for-item="c" wx:key="index" class="cell" style="color:{{c.color}}">{{c.name}}</text></view>
+        </view>
+      </block>
+      <block wx:if="{{tool === 'juxiang'}}">
+        <view wx:for="{{result.juxiang}}" wx:key="name" class="sheet-row">
+          <view class="sheet-label center" style="color:{{item.titleColor}}">{{item.name}}</view>
+          <view class="sheet-cells"><text wx:for="{{item.cells}}" wx:for-item="c" wx:key="index" class="cell" style="color:{{c.color}}">{{c.name}}</text></view>
+        </view>
+        <view class="sheet-subtitle">八卦具象</view>
+        <view class="sheet-cells">
+          <text class="cell gua-cell" style="color:{{result.baguaJuxiang.color}}">{{result.baguaJuxiang.symbol}} {{result.baguaJuxiang.name}}</text>
+        </view>
+        <view class="sheet-note">{{result.baguaJuxiang.yao}}（吉为阳爻 · 凶为阴爻）</view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 六壬风水：无外框，深色大圆盘 -->
+  <view wx:if="{{tool === 'bafang'}}" class="mask mask-clear" bindtap="onToolClose">
+    <view class="bafang-wrap" catchtap="noop">
+      <view class="bafang-head">
+        <view class="bafang-title">六壬风水</view>
+        
+      </view>
+      <canvas type="2d" id="bafangCanvas" class="bafang-canvas" style="width:{{bafangH}}px;height:{{bafangH}}px"></canvas>
+      <view class="bafang-tip">天盘在外 · 人盘在内</view>
+    </view>
+  </view>
+
+  <view class="disclaimer">传统文化学习工具，仅供娱乐与学习参考，不应作为决策依据。</view>
+</view>

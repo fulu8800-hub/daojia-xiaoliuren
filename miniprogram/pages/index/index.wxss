@@ -1,0 +1,323 @@
+/* 道家小六壬 · 起卦页（阴阳双主题变量 + 首屏一屏 + 去框卷轴式） */
+.page { padding: 0 28rpx 36rpx; min-height: 100vh; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: var(--page-bg); color: var(--text); }
+
+/* 顶部固定行：左标题，右日/夜小胶囊（高 52rpx，不重叠） */
+.top-row { display: flex; align-items: center; justify-content: space-between; height: 64rpx; position: relative; z-index: 2; margin-bottom: -66rpx; }
+.top-title { font-size: 30rpx; font-weight: 700; color: var(--accent); letter-spacing: 6rpx; }
+.theme-btn { display: flex; align-items: center; justify-content: center; gap: 6rpx;
+  width: 124rpx; height: 72rpx; border-radius: 30rpx; font-size: 28rpx; color: var(--sub);
+  border: 1rpx solid var(--line); background: var(--field); }
+.capsule-icon { font-size: 28rpx; line-height: 1; }
+.sun-icon { color: #e8a812; }
+.moon-icon { color: #8fb7e8; }
+.theme-btn.on { background: var(--seg-active-bg); color: var(--accent); font-weight: 700;
+  box-shadow: inset 0 0 0 2rpx var(--accent-strong); }
+
+/* 北斗 + 二十八宿动态星仪 */
+.star-wrap { margin-top: 2rpx; display: flex; justify-content: center; }
+.top-spacer { flex: 1; }
+.star-canvas { width: 600rpx; height: 600rpx; display: block; }
+.sancai-line { text-align: center; font-size: 27rpx; color: var(--text);
+  letter-spacing: 1rpx; margin-top: 10rpx; line-height: 1.6; }
+
+/* 表单：无卡片框，淡分隔线 + 留白 */
+.form { margin-top: 8rpx; }
+.matter-row { display: flex; align-items: center; justify-content: center; gap: 20rpx; padding-bottom: 10rpx; }
+.matter-label { font-size: 32rpx; font-weight: 700; color: var(--accent); letter-spacing: 4rpx; flex-shrink: 0; }
+.matter-input { width: 360rpx; text-align: center; font-size: 31rpx; color: var(--text); height: 52rpx; line-height: 52rpx; }
+.ph { color: var(--ph); }
+
+.label { font-size: 29rpx; font-weight: 700; color: var(--accent); letter-spacing: 5rpx; margin: 12rpx 0 8rpx; }
+.seg { display: flex; }
+.seg-item { flex: 1; text-align: center; padding: 16rpx 0; font-size: 30rpx; color: var(--sub); letter-spacing: 8rpx; }
+.seg-item.active { color: var(--accent); font-weight: 700; }
+
+.row { display: flex; gap: 14rpx; align-items: stretch; }
+.picker-wrap { display: block; }
+.date-wrap { flex: 1.45; }
+.time-wrap { flex: 1; }
+.time-box { border-bottom: 2rpx solid var(--line); padding: 12rpx 6rpx;
+  font-size: 34rpx; font-weight: 700; color: var(--text);
+  text-align: center; letter-spacing: 2rpx; box-sizing: border-box; width: 100%; }
+.now-btn { display: flex; align-items: center; justify-content: center; padding: 14rpx 28rpx; line-height: 1.4;
+  color: var(--danger); font-size: 30rpx; font-weight: 700; letter-spacing: 4rpx;
+  border: 1rpx solid var(--danger-line); border-radius: 30rpx; background: var(--danger-bg); }
+.flash { box-shadow: 0 0 0 3rpx rgba(230,199,122,.9), 0 0 26rpx rgba(230,199,122,.55); border-radius: 10rpx; }
+
+.lunar { font-size: 32rpx; font-weight: 700; color: var(--text); letter-spacing: 4rpx; margin-top: 10rpx; text-align: center; }
+.ganzhi { color: var(--accent); font-size: 30rpx; letter-spacing: 5rpx; margin-top: 4rpx; text-align: center; }
+.num-head { display: flex; align-items: center; justify-content: center; }
+.num-head .random-btn { margin: 0 auto; }
+.wheel-labels { display: flex; margin-top: 6rpx; }
+.wheel-labels text { flex: 1; text-align: center; font-size: 25rpx; color: var(--sub); letter-spacing: 4rpx; }
+.num-wheel { width: 100%; height: 256rpx; margin-top: 4rpx; }
+.wheel-item { display: flex; align-items: center; justify-content: center;
+  height: 64rpx; line-height: 64rpx; box-sizing: border-box;
+  font-size: 42rpx; font-weight: 700; color: var(--text); }
+.wheel-indicator { height: 64rpx; border-radius: 16rpx;
+  background: linear-gradient(180deg, rgba(214,180,106,.10), rgba(214,180,106,.38), rgba(214,180,106,.10));
+  box-shadow: inset 0 0 24rpx rgba(214,180,106,.35); }
+/* 滚轮上下渐隐遮罩跟随主题，盖掉系统默认白渐变 */
+.theme-dark .wheel-mask {
+  background: linear-gradient(180deg, rgba(19,31,48,.55), rgba(19,31,48,.08)),
+    linear-gradient(0deg, rgba(19,31,48,.55), rgba(19,31,48,.08));
+  background-position: top, bottom; background-size: 100% 40%; background-repeat: no-repeat; }
+.theme-light .wheel-mask {
+  background: linear-gradient(180deg, rgba(241,232,216,.75), rgba(241,232,216,.12)),
+    linear-gradient(0deg, rgba(241,232,216,.75), rgba(241,232,216,.12));
+  background-position: top, bottom; background-size: 100% 40%; background-repeat: no-repeat; }
+.num-summary { text-align: center; font-size: 28rpx; color: var(--accent);
+  letter-spacing: 2rpx; margin-top: 14rpx; }
+
+/* 起卦：紧凑横条胶囊，两字居中 */
+.divine-btn { margin: 22rpx auto 0; width: 340rpx; height: 84rpx; border-radius: 42rpx; display: flex; align-items: center; justify-content: center; gap: 36rpx; background: var(--seg-active-bg); color: var(--accent); border: 1rpx solid var(--accent-strong); font-size: 38rpx; font-weight: 700; letter-spacing: 4rpx; }
+
+/* 结果：分隔线分区，无厚框 */
+.result { margin-top: 24rpx; padding-top: 8rpx; }
+.result-head { font-size: 34rpx; font-weight: 700; text-align: center; color: var(--text); letter-spacing: 3rpx; }
+.result-sub { text-align: center; color: var(--sub); font-size: 27rpx; margin-top: 10rpx; letter-spacing: 2rpx; }
+.palaces { display: flex; gap: 14rpx; margin-top: 26rpx; }
+.palace { flex: 1; text-align: center; padding: 14rpx 0 16rpx; }
+
+.palace-role { font-size: 34rpx; font-weight: 700; text-align: center; color: var(--text); color: var(--sub); letter-spacing: 6rpx; }
+.palace-name { font-size: 54rpx; font-weight: 700; margin: 10rpx 0; letter-spacing: 4rpx; text-shadow: var(--glow); }
+.relations { display: flex; gap: 12rpx; margin-top: 18rpx; flex-wrap: wrap; justify-content: center; }
+.rel-tag { color: var(--text); padding: 8rpx 16rpx; font-size: 29rpx; letter-spacing: 3rpx; text-align: center; }
+.tools { display: flex; gap: 14rpx; margin-top: 22rpx; }
+.tool { flex: 1; text-align: center; padding: 24rpx 0; border-radius: 30rpx; font-size: 30rpx;
+  font-weight: 700; letter-spacing: 4rpx; background: var(--field); color: var(--accent);
+  border: 1rpx solid var(--line-soft); }
+.detail { margin-top: 26rpx; }
+.detail-head { font-size: 34rpx; font-weight: 700; color: var(--sub); letter-spacing: 5rpx; text-align: center; }
+.detail-name { font-size: 34rpx; font-weight: 700; text-shadow: var(--glow); }
+.detail-tags { color: var(--accent); font-size: 27rpx; margin: 12rpx 0 16rpx; letter-spacing: 2rpx; opacity: .85; text-align: center; }
+.detail-row { display: flex; font-size: 29rpx; padding: 12rpx 0;
+  color: var(--text); line-height: 1.6; }
+.dk { width: 210rpx; color: var(--accent); flex-shrink: 0; letter-spacing: 3rpx; font-size: 27rpx; opacity: .85; }
+.detail-desc { font-size: 28rpx; line-height: 1.9; color: var(--detail-desc); margin-top: 18rpx;
+  border-left: 3rpx solid var(--line); padding-left: 20rpx; }
+.save-btn { width: 72%; margin: 26rpx auto 0; display: flex; align-items: center; justify-content: center;
+  background: var(--seg-active-bg); color: var(--accent); padding: 0;
+  border: 1rpx solid var(--accent-strong); border-radius: 40rpx; font-size: 30rpx; letter-spacing: 6rpx;
+  height: 80rpx; line-height: 80rpx; text-align: center; }
+.disclaimer { text-align: center; color: var(--sub); font-size: 24rpx; margin-top: auto; padding-top: 26rpx; letter-spacing: 2rpx; }
+
+/* 弹窗（跟随主题变量） */
+.mask { position: fixed; inset: 0; background: var(--mask); z-index: 99;
+  display: flex; align-items: center; justify-content: center; }
+.sheet { background: var(--sheet); border: 1rpx solid var(--line); border-radius: 18rpx;
+  width: 94%; padding: 30rpx 28rpx; box-sizing: border-box; max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 24rpx 60rpx rgba(0,0,0,.5); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
+.sheet-title { font-size: 38rpx; font-weight: 700; color: var(--accent); letter-spacing: 6rpx; }
+.sheet-close { color: var(--sub); font-size: 48rpx; line-height: 1; padding: 0 8rpx; }
+.sheet-row { margin-bottom: 24rpx; }
+.sheet-label { font-size: 38rpx; font-weight: 700; color: var(--text); letter-spacing: 6rpx; margin-bottom: 12rpx; }
+.sheet-cells { display: flex; gap: 12rpx; }
+.cell { flex: 1; text-align: center; background: var(--cell);
+  border: 1rpx solid var(--line-soft); border-radius: 10rpx; padding: 20rpx 0;
+  font-size: 32rpx; font-weight: 700; text-shadow: var(--glow); }
+
+/* 六壬风水：独立全屏遮罩，86% 屏宽圆盘，说明在盘下方 */
+.bafang-wrap { display: flex; flex-direction: column; align-items: center; }
+.bafang-head { position: relative; width: 86vw; text-align: center; margin-bottom: 18rpx; }
+.bafang-title { font-size: 40rpx; font-weight: 700; color: var(--accent); letter-spacing: 8rpx; }
+.bafang-close { position: absolute; right: 0; top: -8rpx; color: var(--text); font-size: 52rpx;
+  line-height: 1; padding: 0 10rpx; }
+.bafang-canvas { display: block; filter: drop-shadow(0 18rpx 44rpx rgba(0,0,0,.45)); }
+.bafang-tip { margin-top: 22rpx; font-size: 36rpx; font-weight: 700; color: var(--accent); letter-spacing: 6rpx; text-align: center; }
+
+.time-wheel-row { display: flex; align-items: center; gap: 14rpx; }
+.time-wheel { flex: 1; height: 216rpx; }
+.time-item { font-size: 34rpx; }
+.time-labels .now-slot { flex: 0 0 110rpx; }
+
+.corner-row { display: flex; justify-content: space-between; align-items: center; padding: 0 6rpx; }
+.corner { font-size: 24rpx; opacity: .9; }
+.sheet-label.center { text-align: center; }
+.random-btn { display: flex; align-items: center; justify-content: center; padding: 14rpx 28rpx; line-height: 1.4;
+  color: var(--danger); font-size: 30rpx; font-weight: 700; letter-spacing: 4rpx;
+  border: 1rpx solid var(--danger-line); border-radius: 30rpx; background: var(--danger-bg); }
+
+.taiji-row { display: flex; align-items: center; gap: 18rpx; }
+.taiji-row .sheet-label { margin-bottom: 0; flex-shrink: 0; width: 110rpx; }
+.taiji-row .sheet-cells { flex: 1; }
+
+.theme-light .palace { background: rgba(138,99,28,.13); border: 1rpx solid rgba(138,99,28,.35); border-radius: 18rpx; }
+.theme-dark .palace { background: rgba(230,199,122,.07); border: 1rpx solid rgba(230,199,122,.22); border-radius: 18rpx; }
+.corner-col { display: flex; flex-direction: column; align-items: center; font-size: 24rpx; line-height: 1.35; opacity: .95; }
+
+.seg-row { display: flex; align-items: center; gap: 18rpx; margin-top: 10rpx; }
+.seg-row .seg { flex: 1; display: flex; gap: 14rpx; }
+.seg-item { background: var(--field); border: 1rpx solid var(--line-soft); border-radius: 30rpx; }
+.seg-item.active { background: var(--seg-active-bg); border-color: var(--accent-strong); }
+.matter-input { background: var(--field); border: 1rpx solid var(--line-soft); border-radius: 30rpx; padding: 10rpx 24rpx; height: 64rpx; line-height: 64rpx; box-sizing: border-box; }
+.palace-col { flex: 1; }
+.palace { padding: 14rpx 12rpx 16rpx; }
+.palace-bagua { text-align: center; font-size: 28rpx; font-weight: 700; margin-top: 4rpx; }
+.palace-liushen { text-align: center; font-size: 30rpx; font-weight: 700; margin: 2rpx 0 6rpx; }
+.detail { background: var(--field); border: 1rpx solid var(--line-soft); border-radius: 20rpx; padding: 24rpx 22rpx; }
+.detail-row { font-size: 32rpx; padding: 16rpx 0; line-height: 1.7; }
+.dk { font-size: 30rpx; font-weight: 700; }
+.theme-light .detail-row { color: #241B10; font-weight: 600; }
+.theme-light .dk { color: #6D4C12; }
+
+.corner { font-size: 32rpx; font-weight: 700; }
+.rel-tag { font-size: 34rpx; font-weight: 700; }
+.sheet-head { position: relative; justify-content: center; }
+.sheet-title { text-align: center; }
+.sheet-close { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.mask { z-index: 999; background: var(--mask); }
+.bafang-wrap { background: var(--sheet); border-radius: 24rpx; padding: 28rpx 16rpx; width: 96vw; box-sizing: border-box; }
+.bafang-head { position: relative; text-align: center; }
+.bafang-title { text-align: center; font-size: 38rpx; font-weight: 700; color: var(--accent); letter-spacing: 6rpx; }
+.bafang-close { position: absolute; right: 8rpx; top: 50%; transform: translateY(-50%); font-size: 48rpx; color: var(--sub); }
+.bafang-canvas { display: block; margin: 16rpx auto 0; }
+
+.ph { color: var(--sub); font-weight: 600; }
+.theme-light .ph { color: #5A4630; }
+.theme-dark .ph { color: #C9BFA8; }
+
+.top-row { margin-top: 18rpx; }
+.theme-btn { width: 84rpx; height: 84rpx; border-radius: 50%; font-size: 44rpx; }
+.theme-btn.sun { color: #D98A00; }
+.theme-btn.moon { color: #5A7BA8; }
+.palace-role { margin-bottom: 14rpx; }
+.palace-bagua { font-size: 32rpx; }
+.seg-item, .now-btn, .random-btn { font-size: 30rpx; }
+.wheel-indicator { margin: 0 6rpx; }
+.bafang-wrap { background: transparent; border: none; box-shadow: none; width: 100vw; padding: 10rpx 0; }
+.bafang-tip { text-align: center; }
+.sheet-subtitle { text-align: center; font-size: 34rpx; font-weight: 700; color: var(--accent); letter-spacing: 4rpx; margin: 26rpx 0 12rpx; }
+.gua-cell { font-size: 32rpx; }
+.detail-sub { font-size: 32rpx; font-weight: 700; }
+.detail-grid { display: flex; flex-wrap: wrap; }
+.detail-grid .detail-row { width: 50%; box-sizing: border-box; padding-right: 12rpx; }
+
+.theme-btn { border: none; background: transparent; width: 72rpx; height: 72rpx; font-size: 52rpx; }
+.star-canvas { width: 660rpx; height: 660rpx; }
+.wheel-indicator { height: 56rpx; margin: 0 14rpx; }
+
+.theme-btn { font-size: 68rpx; width: 88rpx; height: 88rpx; }
+.top-row { margin-top: 2rpx; margin-bottom: -76rpx; }
+.wheel-indicator { margin: 0 40rpx; }
+.result-lunar, .lunar { font-size: 34rpx; }
+.tool { font-size: 34rpx; font-weight: 700; }
+.detail-grid .detail-row { flex-wrap: nowrap; white-space: nowrap; }
+.detail-grid .dk { width: auto; margin-right: 12rpx; }
+.detail-sub { font-size: 34rpx; }
+.sheet-note { text-align: center; font-size: 28rpx; color: var(--sub); margin-top: 12rpx; }
+.gua-cell { font-size: 44rpx; }
+
+.page { padding: 0 10rpx 36rpx; }
+.top-row { margin-top: 0; margin-bottom: -92rpx; height: 88rpx; }
+.theme-btn { border: none; background: transparent; font-size: 72rpx; width: 92rpx; height: 92rpx; }
+.star-wrap { margin-top: 0; }
+.star-canvas { width: 710rpx; height: 710rpx; }
+
+.theme-btn { font-size: 60rpx; }
+.wheel-indicator { margin: 0 46rpx; border-radius: 32rpx; height: 60rpx; }
+.detail-tags { font-size: 36rpx; font-weight: 700; text-align: center; margin: 10rpx 0 6rpx; }
+.detail-row { align-items: baseline; }
+.dk { width: auto; margin-right: 16rpx; }
+.detail-grid .detail-row { width: 50%; white-space: normal; font-size: 29rpx; padding: 12rpx 8rpx 12rpx 0; }
+.detail-grid .dk { font-size: 28rpx; margin-right: 10rpx; }
+
+.wheel-indicator { background: transparent; border-bottom: 5rpx solid var(--accent); border-radius: 0; margin: 0 52rpx; height: 62rpx; }
+.result-sub { font-size: 36rpx; font-weight: 700; }
+.detail-row { padding: 14rpx 0; }
+.detail-grid .detail-row { padding: 14rpx 8rpx 14rpx 0; }
+.dk { margin-right: 14rpx; }
+
+.page { padding-bottom: 160rpx; }
+
+.wheel-indicator { background: linear-gradient(to bottom, transparent, rgba(201,162,39,.16), transparent); border-top: 2rpx solid rgba(201,162,39,.55); border-bottom: 2rpx solid rgba(201,162,39,.55); margin: 0 30rpx; }
+.detail-grid .detail-row { column-gap: 18rpx; }
+.dk { margin-right: 18rpx; }
+.bafang-note { font-size: 36rpx; font-weight: 700; text-align: center; }
+
+.wheel-indicator { height: 52rpx; margin: 0 44rpx; background: rgba(201,162,39,.10); border-top: 2rpx solid rgba(201,162,39,.7); border-bottom: 2rpx solid rgba(201,162,39,.7); }
+.detail-grid .detail-row { white-space: nowrap; font-size: 27rpx; overflow: hidden; }
+.detail-row { white-space: nowrap; }
+.detail-desc { white-space: normal; }
+.mask { background: rgba(10,8,4,.82); }
+.bafang-wrap { background: var(--sheet); border-radius: 24rpx; padding: 24rpx 10rpx; width: 98vw; box-sizing: border-box; }
+.theme-light .bafang-wrap { background: #FBF3DE; }
+.theme-dark .bafang-wrap { background: #101D30; }
+
+.star-canvas { width: 600rpx; height: 600rpx; }
+.page { padding-bottom: 150rpx; }
+
+.wheel-indicator { background: transparent; border: none; box-shadow: none; }
+.detail-grid { column-gap: 36rpx; }
+.detail-grid .detail-row { width: calc(50% - 18rpx); }
+
+.wheel-mask { background: none; }
+.detail-grid .detail-row { font-size: 26rpx; }
+
+.result-sub, .lunar-line, .sizhu-line { font-weight: 700; }
+.wheel-item { font-size: 44rpx; font-weight: 700; }
+.detail-row { font-size: 29rpx; font-weight: 600; }
+
+.lunar { font-weight: 700; }
+
+.wheel-labels { margin-bottom: 10rpx; }
+
+.detail-row { font-size: 31rpx; font-weight: 700; white-space: normal; word-break: break-all; line-height: 1.5; }
+.detail-grid .detail-row { white-space: normal; }
+
+/* 2026-12-18 自检修复：flex 子项默认 min-width:auto，长文本不收缩不换行会把天气挤出屏 */
+.detail-row > text { min-width: 0; word-break: break-all; }
+.detail-row .dk { flex-shrink: 0; }
+.detail-half { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; }
+.detail-half + .detail-half { margin-left: 24rpx; }
+.detail-half .dv { flex: 1; min-width: 0; word-break: break-all; }
+
+/* 2026-12-19 规格对齐：资料区统一 31rpx 加粗、超长换行不缺字；两列区取消 overflow:hidden 防截字 */
+.detail-grid .detail-row { font-size: 31rpx; font-weight: 700; overflow: visible; white-space: normal; word-break: break-all; }
+.detail-row { overflow: visible; }
+.detail-grid .dk { font-size: 31rpx; font-weight: 700; }
+
+/* ===== 2026-12-20 真机验收修复 ===== */
+/* 修改点1：滚轮选中行放大镜效果——选中行放大1.4倍+半透明，未选中保持原样。
+   微信原生 picker-view 不能单独给选中行设字号，这里用 JS 计算当前 index 给对应项加 .sel，
+   滚轮容器加高并让农历/四柱下移，避免放大后遮挡。上下渐隐由 wheel-mask 配合。 */
+.time-wheel { height: 300rpx; }
+.time-wheel-row { align-items: center; }
+.wheel-item.time-item {
+  height: 76rpx; line-height: 76rpx;
+  font-size: 34rpx; font-weight: 700;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.wheel-item.time-item.sel {
+  font-size: 48rpx;              /* 约1.4倍 */
+  opacity: .42;                  /* 半透明放大镜聚焦感 */
+  transform: scale(1.06);
+}
+.time-labels { margin-bottom: 6rpx; }
+.lunar { margin-top: 18rpx; }    /* 放大后不遮挡农历 */
+.ganzhi { margin-top: 8rpx; }
+.num-wheel { height: 300rpx; }
+.wheel-item.sel { font-size: 58rpx; opacity: .42; transform: scale(1.06); }
+
+/* 修改点2：方位类字段整项换行，不串列。两列区里 .wide 项独占整行，标签+值一个单元。 */
+.detail-grid .detail-row.wide {
+  width: 100% !important;
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  white-space: normal; word-break: break-word;
+  column-gap: 16rpx;
+}
+.detail-grid .detail-row.wide .dk { width: auto; flex-shrink: 0; margin-right: 4rpx; }
+.detail-grid .detail-row.wide .dv { flex: 1; min-width: 0; white-space: normal; word-break: break-word; }
+
+/* 修改点3：天气独立成行（WXML 已拆成独立 .wide 行），疾病/天气不再互挤。 */
+
+/* 修改点4：内外十二宫~六道整块加粗；引用说明加大加粗、行高增大、离边框留白。 */
+.detail-row.strong { font-weight: 700; }
+.detail-row.strong .dk, .detail-row.strong .dv { font-weight: 700; }
+.detail-desc {
+  font-size: 36rpx; font-weight: 700; line-height: 2;
+  margin-top: 24rpx; padding: 16rpx 20rpx;
+}
