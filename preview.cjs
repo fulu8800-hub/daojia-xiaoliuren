@@ -1,3 +1,4 @@
+require('dns').setDefaultResultOrder('ipv4first'); // 强制 IPv4 优先，避免走 IPv6 被微信 CI 白名单拦截
 const ci = require('miniprogram-ci');
 (async () => {
   const project = new ci.Project({
